@@ -10,7 +10,7 @@ This project reproduces *The Geometry of Truth* (Marks & Tegmark, COLM 2024) on 
 
 ```
 README.md
-improvement/                   PE-MM extension (our code)
+polarity_erased_mass_mean/     PE-MM extension (our code)
   polarity_probe.py            PE-MM probe and the polarity-direction estimate
   exp1_alignment.py            Exp. 1: are polarity directions shared across topics? (layers 8-16)
   exp2_generalization.py       Exp. 2: generalization of PE-MM vs the paper's probes (5 seeds)
@@ -18,7 +18,7 @@ improvement/                   PE-MM extension (our code)
 geometry-of-truth/             the original repository (saprmarks/geometry-of-truth, commit 5d1c630)
 ```
 
-`geometry-of-truth/` is the original repository with its git history removed. Its code, notebooks, datasets and plots are unchanged. The only edit is a `[llama-3.1-8b]` section added to `config.ini`, which none of the results below use. The four files in `experimental_outputs/` start empty (`[]`), as in the original; the scripts append results to them.
+`geometry-of-truth/` is the [original repository](https://github.com/saprmarks/geometry-of-truth) with its git history removed. Its code, notebooks, datasets and plots are unchanged. The only edit is a `[llama-3.1-8b]` section added to `config.ini`, which none of the results below use. The four files in `experimental_outputs/` start empty (`[]`), as in the original; the scripts append results to them.
 
 ## Setup
 
@@ -136,16 +136,16 @@ Two notes on this step:
 
 ## Running the PE-MM extension
 
-These scripts expect `geometry-of-truth/` next to `improvement/` and the layer 8–16 activations from step 1. Results are written to `improvement/results/`.
+These scripts expect `geometry-of-truth/` next to `polarity_erased_mass_mean/` and the layer 8–16 activations from step 1. Results are written to `polarity_erased_mass_mean/results/`.
 
 ```bash
 source venv/bin/activate
-python improvement/exp1_alignment.py          # polarity alignment, layers 8-16 (minutes)
-python improvement/exp2_generalization.py     # PE-MM vs LR / MM / REF-MM, 5 seeds (minutes)
+python polarity_erased_mass_mean/exp1_alignment.py        # polarity alignment, layers 8-16 (minutes)
+python polarity_erased_mass_mean/exp2_generalization.py   # PE-MM vs LR / MM / REF-MM, 5 seeds (minutes)
 deactivate
 
 source venv-nnsight01/bin/activate
-python improvement/exp3_steering.py           # steering, loads LLaMA-2-13B (a few minutes)
+python polarity_erased_mass_mean/exp3_steering.py         # steering, loads LLaMA-2-13B (a few minutes)
 ```
 
 ## Main results
@@ -160,7 +160,7 @@ LLaMA-2-13B, probes at layer 14, mean over 5 seeds. MM is the paper's mass-mean 
 | `sp_en_trans` → `neg_sp_en_trans` | 5.4 | 96.9 | 99.4 |
 | `larger_than` → `smaller_than` | 7.5 | 97.7 | 99.8 |
 
-Transfer: the cities probe with its own polarity removed also reaches 93.1% on `neg_sp_en_trans` (MM 17.0) and 77.7% on `smaller_than` (MM 54.3). Produced by `improvement/exp2_generalization.py` (method PE-MM-own).
+Transfer: the cities probe with its own polarity removed also reaches 93.1% on `neg_sp_en_trans` (MM 17.0) and 77.7% on `smaller_than` (MM 54.3). Produced by `polarity_erased_mass_mean/exp2_generalization.py` (method PE-MM-own).
 
 This version uses the same negated labels as REF-MM and scores slightly below it, so it is a diagnostic: it shows that one direction accounts for the failure on negations.
 
@@ -187,3 +187,8 @@ All runs used one NVIDIA GPU per job on a SLURM cluster: Quadro RTX 8000 48 GB f
 
 - Samuel Marks and Max Tegmark, *The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets*, COLM 2024. The code, datasets and plots in `geometry-of-truth/` are theirs, from <https://github.com/saprmarks/geometry-of-truth> (commit `5d1c630`). That repository has no license, so its contents remain the authors'.
 - Lennart Bürger, Fred A. Hamprecht and Boaz Nadler, *Truth is Universal: Robust Detection of Lies in LLMs*, NeurIPS 2024. PE-MM builds on their model of a general truth direction t_G and a polarity-sensitive direction t_P.
+
+## Contact
+
+Shirish Khanal  
+shirish.khanal@uri.edu
