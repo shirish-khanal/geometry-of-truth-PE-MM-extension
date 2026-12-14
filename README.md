@@ -38,7 +38,7 @@ deactivate
 python3.11 -m venv venv-nnsight01 && source venv-nnsight01/bin/activate
 pip install torch==2.1.2 torchvision==0.16.2 transformers==4.36.2 accelerate==0.25.0 \
     diffusers==0.25.1 nnsight==0.1.18 sentencepiece protobuf pandas==2.1.4 "numpy<2" \
-    plotly==5.24.1 tqdm huggingface_hub==0.20.3
+    plotly==5.24.1 tqdm matplotlib huggingface_hub==0.20.3
 deactivate
 ```
 
