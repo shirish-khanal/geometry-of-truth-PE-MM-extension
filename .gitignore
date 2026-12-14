@@ -1,0 +1,40 @@
+# Allow-list: only README.md, .gitignore, improvement/*.py and the original
+# geometry-of-truth repository are committed. Everything else in this folder
+# (results, logs, job scripts, notes, environments, caches) stays local.
+/*
+!/README.md
+!/.gitignore
+!/improvement/
+!/geometry-of-truth/
+
+# improvement/: Python code only (no results, reports or job scripts)
+/improvement/*
+!/improvement/*.py
+
+# geometry-of-truth/: original files only (no activations or generated figures)
+/geometry-of-truth/junk/
+/geometry-of-truth/iframe_figures/
+/geometry-of-truth/acts/*
+!/geometry-of-truth/acts/.gitignore
+
+# Never commit these, wherever they appear
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.pt
+*.pth
+*.npy
+*.npz
+*.safetensors
+*.bin
+*.ckpt
+*.gguf
+venv/
+venv-*/
+.venv/
+.cache/
+logs/
+*.log
+*.out
+*.err
+.env
