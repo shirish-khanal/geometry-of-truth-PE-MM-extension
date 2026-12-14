@@ -24,7 +24,7 @@ geometry-of-truth/             the original repository (saprmarks/geometry-of-tr
 
 Requirements: Linux, Python 3.11, an NVIDIA GPU with at least 32 GB of memory for LLaMA-2-13B in bf16 (we used 48–80 GB cards), and about 30 GB of disk for the model and 125 GB for the activations.
 
-The original code uses two incompatible versions of the `nnsight` library, so two environments are needed. The versions are pinned on purpose: newer `transformers` releases change the decoder-layer output the code indexes, and `nnsight` 0.1 does not work with newer `torch`.
+The original code uses two incompatible versions of the `nnsight` library, so two environments are needed. The versions are pinned on purpose: newer `transformers` releases change the decoder-layer output the code indexes, and `nnsight` 0.1 does not work with newer `torch`. Run the setup from the repository root:
 
 ```bash
 # Environment 1: activations, notebooks, PE-MM experiments 1-2 (nnsight 0.2)
@@ -55,11 +55,19 @@ python -c "from huggingface_hub import snapshot_download; \
 snapshot_download('meta-llama/Llama-2-13b-hf', allow_patterns=['*.json', '*.safetensors', 'tokenizer.model'])"
 ```
 
-Use the same `HF_HOME` in every later step. Once the weights are downloaded, `export HF_HUB_OFFLINE=1` lets jobs run on compute nodes without internet access.
+Export the same `HF_HOME` in every new shell or batch job, so the scripts find the downloaded weights. Once the weights are downloaded, `export HF_HUB_OFFLINE=1` lets jobs run on compute nodes without internet access.
 
 ## Reproducing the paper (LLaMA-2-13B)
 
-Run these from `geometry-of-truth/`. On a cluster, wrap each step in a batch job; the times are what we measured.
+Run every step from inside `geometry-of-truth/`: the original scripts read `config.ini`, `datasets/` and `experimental_outputs/` relative to the current directory. The environments live one level up:
+
+```bash
+cd geometry-of-truth
+source ../venv/bin/activate              # environment 1: steps 1 and 5
+source ../venv-nnsight01/bin/activate    # environment 2: steps 2, 3 and 4 (run `deactivate` before switching)
+```
+
+On a cluster, wrap each step in a batch job that does the `cd`, the `source` and the `export HF_HOME=...`. The times are what we measured.
 
 **1. Activations** (environment 1, about 1.5 h):
 
@@ -109,7 +117,7 @@ python few_shot.py --model llama-2-13b --device cuda:0 --batch_size 1 \
 Two notes on this step:
 
 - **`--batch_size 1` is required.** The script reuses a batch-1 prompt cache for every batch (the code that would expand it is commented out), so any larger batch size crashes.
-- **Long runs slow down unless `gc.collect()` is disabled.** `nnsight` 0.1 calls `gc.collect()` after every forward pass, and each call gets slower as results accumulate; on `counterfact_true_false` (32k statements) the run went past 11 h with the GPU idle. We ran the unchanged script through a small launcher that turns `gc.collect()` into a no-op, which changes no computation (Python's automatic garbage collection still runs). With it, `counterfact_true_false` took 4 h 10 min:
+- **Long runs slow down unless `gc.collect()` is disabled.** `nnsight` 0.1 calls `gc.collect()` after every forward pass, and each call gets slower as results accumulate; on `counterfact_true_false` (32k statements) the run went past 11 h with the GPU idle. We ran the unchanged script through a small launcher that turns `gc.collect()` into a no-op, which changes no computation (Python's automatic garbage collection still runs). With it, `counterfact_true_false` took 4 h 10 min. Save this as `geometry-of-truth/run_no_gc.py`:
 
   ```python
   # run_no_gc.py -- usage: python run_no_gc.py few_shot.py <few_shot.py arguments>
@@ -121,9 +129,15 @@ Two notes on this step:
   runpy.run_path(script, run_name="__main__")
   ```
 
+  and run the same command through it:
+
+  ```bash
+  python run_no_gc.py few_shot.py --model llama-2-13b --device cuda:0 --batch_size 1 --datasets ...
+  ```
+
   Few-shot picks its 5 example statements at random with no fixed seed, so repeated runs can differ by several points.
 
-**5. Notebooks** (environment 1, a few minutes each; run one at a time). The notebooks were written for LLaMA-2-70B, so two edits are needed for 13B:
+**5. Notebooks** (environment 1, a few minutes each). Start `jupyter lab` from `geometry-of-truth/` with environment 1 active, on a machine with a GPU (`dataexplorer` and `generalization` load activations onto `cuda:0`), and run one notebook at a time. `patching.ipynb` plots the results of step 2, and `generalization.ipynb` uses the few-shot results of step 4. The notebooks were written for LLaMA-2-70B, so two edits are needed for 13B:
 
 - `dataexplorer.ipynb`: replace `llama-2-70b` with `llama-2-13b`, and `model_size='13B'` with `model=model`.
 - `patching.ipynb`: replace `meta-llama/Llama-2-70b-hf` with `meta-llama/Llama-2-13b-hf`.
@@ -136,7 +150,7 @@ Two notes on this step:
 
 ## Running the PE-MM extension
 
-These scripts expect `geometry-of-truth/` next to `polarity_erased_mass_mean/` and the layer 8–16 activations from step 1. Results are written to `polarity_erased_mass_mean/results/`.
+These scripts expect `geometry-of-truth/` next to `polarity_erased_mass_mean/` and the layer 8–16 activations from step 1, and they need a GPU. They find all paths themselves, so they can be run from anywhere; the commands below assume the repository root (`cd ..` if you are still in `geometry-of-truth/`). Results are written to `polarity_erased_mass_mean/results/`, which is created automatically.
 
 ```bash
 source venv/bin/activate
